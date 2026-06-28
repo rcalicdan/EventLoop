@@ -108,6 +108,14 @@ final class EventLoopFactory implements LoopInterface
     }
 
     /**
+     * Check if the singleton instance exists.
+     */
+    public static function hasInstance(): bool
+    {
+        return self::$instance !== null;
+    }
+
+    /**
      * @inheritDoc
      */
     public function addSignal(int $signal, callable $callback): string

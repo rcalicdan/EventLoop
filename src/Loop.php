@@ -36,6 +36,14 @@ final class Loop
     }
 
     /**
+     * Check if an event loop instance currently exists.
+     */
+    public static function hasInstance(): bool
+    {
+        return self::$customInstance !== null || EventLoopFactory::hasInstance();
+    }
+
+    /**
      * Set a custom event loop instance.
      *
      * This allows replacing the default EventLoop with a custom implementation.
@@ -69,6 +77,10 @@ final class Loop
      */
     public static function removeSignal(string $signalId): bool
     {
+        if (! self::hasInstance()) {
+            return false;
+        }
+
         return self::getInstance()->removeSignal($signalId);
     }
 
@@ -105,6 +117,10 @@ final class Loop
      */
     public static function cancelTimer(string $timerId): bool
     {
+        if (! self::hasInstance()) {
+            return false;
+        }
+
         return self::getInstance()->cancelTimer($timerId);
     }
 
@@ -129,6 +145,10 @@ final class Loop
      */
     public static function cancelCurlRequest(string $requestId): bool
     {
+        if (! self::hasInstance()) {
+            return false;
+        }
+
         return self::getInstance()->cancelCurlRequest($requestId);
     }
 
@@ -167,6 +187,10 @@ final class Loop
      */
     public static function removeReadWatcher(string $readWatcherId): bool
     {
+        if (! self::hasInstance()) {
+            return false;
+        }
+
         return self::getInstance()->removeReadWatcher($readWatcherId);
     }
 
@@ -180,6 +204,10 @@ final class Loop
      */
     public static function removeWriteWatcher(string $writeWatcherId): bool
     {
+        if (! self::hasInstance()) {
+            return false;
+        }
+
         return self::getInstance()->removeWriteWatcher($writeWatcherId);
     }
 
@@ -283,7 +311,9 @@ final class Loop
      */
     public static function forceStop(): void
     {
-        self::getInstance()->forceStop();
+        if (self::hasInstance()) {
+            self::getInstance()->forceStop();
+        }
     }
 
     /**
@@ -293,6 +323,10 @@ final class Loop
      */
     public static function isRunning(): bool
     {
+        if (! self::hasInstance()) {
+            return false;
+        }
+
         return self::getInstance()->isRunning();
     }
 
@@ -304,7 +338,9 @@ final class Loop
      */
     public static function stop(): void
     {
-        self::getInstance()->stop();
+        if (self::hasInstance()) {
+            self::getInstance()->stop();
+        }
     }
 
     /**
@@ -317,6 +353,10 @@ final class Loop
      */
     public static function isIdle(): bool
     {
+        if (! self::hasInstance()) {
+            return true;
+        }
+
         return self::getInstance()->isIdle();
     }
 

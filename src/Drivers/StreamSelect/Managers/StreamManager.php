@@ -97,7 +97,7 @@ final class StreamManager implements StreamManagerInterface
             return false;
         }
 
-        $meta     = $this->watcherIndex[$watcherId];
+        $meta = $this->watcherIndex[$watcherId];
         $streamId = $meta['streamId'];
 
         if ($meta['type'] === StreamWatcher::TYPE_READ) {
@@ -122,7 +122,7 @@ final class StreamManager implements StreamManagerInterface
      */
     private function addStreamWatcher($stream, callable $callback, string $type = StreamWatcher::TYPE_READ): string
     {
-        $watcher  = new StreamWatcher($stream, $callback, $type);
+        $watcher = new StreamWatcher($stream, $callback, $type);
         $streamId = (int) $stream;
         $watcherId = $watcher->getId();
 
@@ -133,7 +133,7 @@ final class StreamManager implements StreamManagerInterface
         }
 
         $this->watcherIndex[$watcherId] = [
-            'type'     => $type,
+            'type' => $type,
             'streamId' => $streamId,
         ];
 
@@ -199,9 +199,9 @@ final class StreamManager implements StreamManagerInterface
      */
     public function clearAllWatchers(): void
     {
-        $this->readWatchers  = [];
+        $this->readWatchers = [];
         $this->writeWatchers = [];
-        $this->watcherIndex  = [];
+        $this->watcherIndex = [];
     }
 
     /**
@@ -229,7 +229,7 @@ final class StreamManager implements StreamManagerInterface
         array $writeWatchers,
         int $timeoutMicroseconds = self::DEFAULT_TIMEOUT_MICROSECONDS,
     ): array {
-        $read  = [];
+        $read = [];
         $write = [];
 
         foreach ($readWatchers as $watchers) {
@@ -273,7 +273,7 @@ final class StreamManager implements StreamManagerInterface
             }
         }
 
-        $seconds      = intdiv($timeoutMicroseconds, 1_000_000);
+        $seconds = intdiv($timeoutMicroseconds, 1_000_000);
         $microseconds = $timeoutMicroseconds % 1_000_000;
 
         // Use a scoped error handler rather than @ suppression so that only
@@ -299,6 +299,7 @@ final class StreamManager implements StreamManagerInterface
             \restore_error_handler();
         } catch (\Throwable $e) {
             \restore_error_handler();
+
             throw $e;
         }
 
@@ -311,7 +312,7 @@ final class StreamManager implements StreamManagerInterface
         }
 
         return [
-            'read'  => $read,
+            'read' => $read,
             'write' => $write,
         ];
     }
