@@ -112,10 +112,12 @@ final class TimerManager implements TimerManagerInterface
     /**
      * @inheritDoc
      */
-    public function processTimers(): bool
+    public function collectReadyTimers(): array
     {
+        $callbacks = [];
+
         if ($this->timerQueue->isEmpty()) {
-            return false;
+            return $callbacks;
         }
 
         $currentTime = hrtime(true);
@@ -134,28 +136,44 @@ final class TimerManager implements TimerManagerInterface
             $timer = $this->timers[$id];
 
             if (! $timer->isReady($currentTime)) {
-                return false;
+                break;
             }
 
             $this->timerQueue->extract();
 
             if ($timer instanceof PeriodicTimer) {
-                $timer->execute();
+                $callbacks[] = function () use ($timer, $id): void {
+                    $timer->execute();
 
-                if ($timer->shouldContinue()) {
-                    $this->timerQueue->insert($id, -$timer->executeAt);
-                } else {
-                    unset($this->timers[$id]);
-                }
+                    if ($timer->shouldContinue()) {
+                        $this->timerQueue->insert($id, -$timer->executeAt);
+                    } else {
+                        unset($this->timers[$id]);
+                    }
+                };
             } else {
-                $timer->execute();
-                unset($this->timers[$id]);
+                $callbacks[] = function () use ($timer, $id): void {
+                    $timer->execute();
+                    unset($this->timers[$id]);
+                };
             }
-
-            return true;
         }
 
-        return false;
+        return $callbacks;
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function processTimers(): bool
+    {
+        $callbacks = $this->collectReadyTimers();
+
+        foreach ($callbacks as $callback) {
+            $callback();
+        }
+
+        return \count($callbacks) > 0;
     }
 
     /**

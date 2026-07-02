@@ -189,13 +189,12 @@ final class WorkHandler implements WorkHandlerInterface
     {
         $workDone = false;
 
-        while ($this->timerManager->hasReadyTimers()) {
-            if ($this->timerManager->processTimers()) {
-                $workDone = true;
-                $this->processTicksAndMicrotasks();
-            } else {
-                break;
-            }
+        $callbacks = $this->timerManager->collectReadyTimers();
+
+        foreach ($callbacks as $callback) {
+            $callback();
+            $workDone = true;
+            $this->processTicksAndMicrotasks();
         }
 
         return $workDone;

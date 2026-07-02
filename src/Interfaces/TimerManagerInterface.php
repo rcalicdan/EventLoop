@@ -65,6 +65,13 @@ interface TimerManagerInterface
     public function getNextTimerDelay(): ?float;
 
     /**
+     * Collects all ready timer callbacks without executing them.
+     *
+     * @return list<callable>
+     */
+    public function collectReadyTimers(): array;
+
+    /**
      * Clears all pending timers.
      */
     public function clearAllTimers(): void;
